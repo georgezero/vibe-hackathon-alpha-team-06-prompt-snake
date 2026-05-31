@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Prompt Snakers — Prompt Snake</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { background: #0a1628; display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 100vh; font-family: monospace; }
+    canvas { border: 1px solid rgba(255,255,255,0.1); box-shadow: 0 0 40px rgba(0,0,0,0.5); }
+    .info { color: rgba(255,255,255,0.3); font-size: 11px; margin-top: 8px; }
+  </style>
+</head>
+<body>
+  <canvas id="c" width="800" height="500"></canvas>
+  <div class="info">Vibe Hackathon 2025 · Team 06 · Prompt Snakers</div>
+  <script type="module" src="./src/main.js"></script>
+  <script>
+
+// Prompt Snake — collect prompt fragments in order
+const C={W:800,H:500,GRID:20,COLS:38,ROWS:23,OX:20,OY:38};
+const FRAGMENTS=['<system>','</system>','You are','an expert','Be concise','Think step','by step','JSON only','No preamble','Be direct'];
+let state={phase:'start',snake:[{x:10,y:10}],dir:{x:1,y:0},nextDir:{x:1,y:0},food:[],score:0,hi:+(localStorage.getItem('ps-hi')||0),frame:0,needed:0,collected:[]};
+function randomFood(){return{x:Math.floor(Math.random()*C.COLS),y:Math.floor(Math.random()*(C.ROWS-1))+1,label:FRAGMENTS[state.needed%FRAGMENTS.length],order:state.needed};}
+function reset(){state={...state,phase:'playing',snake:[{x:10,y:10},{x:9,y:10},{x:8,y:10}],dir:{x:1,y:0},nextDir:{x:1,y:0},food:[randomFood()],score:0,frame:0,needed:0,collected:[]};}
+const DIR_KEYS={'ArrowLeft':{x:-1,y:0},'ArrowRight':{x:1,y:0},'ArrowUp':{x:0,y:-1},'ArrowDown':{x:0,y:1}};
+window.addEventListener('keydown',e=>{
+  if(state.phase==='start'&&(e.key===' '||e.key==='Enter')){reset();return;}
+  if(state.phase==='gameover'&&e.key==='r'){reset();return;}
+  if(DIR_KEYS[e.key]){const d=DIR_KEYS[e.key];if(d.x!=-state.dir.x||d.y!=-state.dir.y)state.nextDir=d;}
+  if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown',' '].includes(e.key))e.preventDefault();
+});
+function update(){
+  if(state.phase!=='playing')return;
+  state.frame++;
+  const spd=Math.max(4,8-Math.floor(state.score/100));
+  if(state.frame%spd!==0)return;
+  state.dir=state.nextDir;
+  const head={x:(state.snake[0].x+state.dir.x+C.COLS)%C.COLS,y:(state.snake[0].y+state.dir.y+C.ROWS)%C.ROWS};
+  if(state.snake.some(s=>s.x===head.x&&s.y===head.y)){state.hi=Math.max(state.hi,state.score);localStorage.setItem('ps-hi',state.hi);state.phase='gameover';return;}
+  state.snake.unshift(head);
+  const eaten=state.food.findIndex(f=>f.x===head.x&&f.y===head.y);
+  if(eaten>=0){const f=state.food[eaten];state.food.splice(eaten,1);if(f.order===state.needed){state.score+=20*(state.needed+1);state.needed++;state.collected.push(f.label);}else{state.score=Math.max(0,state.score-10);}state.food.push(randomFood());}else{state.snake.pop();}
+}
+function draw(ctx){
+  ctx.fillStyle='#0a1628';ctx.fillRect(0,0,C.W,C.H);
+  ctx.fillStyle='#aaa';ctx.font='bold 14px monospace';ctx.textAlign='center';
+  ctx.fillText(`SCORE: ${state.score}  BEST: ${state.hi}  Next: "${FRAGMENTS[state.needed%FRAGMENTS.length]}"`,C.W/2,22);
+  if(state.phase==='start'){
+    ctx.fillStyle='#7c3aed';ctx.font='bold 44px monospace';ctx.textAlign='center';ctx.fillText('PROMPT SNAKE',C.W/2,160);
+    ctx.fillStyle='#aaa';ctx.font='18px monospace';ctx.fillText('Eat prompt fragments in order to build the system prompt',C.W/2,230);ctx.fillText('Arrow keys to move',C.W/2,265);
+    ctx.fillStyle='#7c3aed';ctx.font='22px monospace';ctx.fillText('▶  PRESS SPACE',C.W/2,360);
+    return;
+  }
+  // Grid
+  for(let r=1;r<C.ROWS;r++)for(let c=0;c<C.COLS;c++){ctx.fillStyle='rgba(255,255,255,0.03)';ctx.fillRect(C.OX+c*C.GRID,C.OY+r*C.GRID,C.GRID-1,C.GRID-1);}
+  // Food
+  state.food.forEach((f,i)=>{const x=C.OX+f.x*C.GRID,y=C.OY+f.y*C.GRID;const flash=Math.floor(state.frame/5)%2;ctx.fillStyle=flash?'#7c3aed':'rgba(124,58,237,0.8)';ctx.fillRect(x,y,C.GRID-1,C.GRID-1);ctx.fillStyle='white';ctx.font='7px monospace';ctx.textAlign='left';ctx.fillText(f.label.slice(0,8),x+2,y+11);});
+  // Snake
+  state.snake.forEach((s,i)=>{const x=C.OX+s.x*C.GRID,y=C.OY+s.y*C.GRID;const g=255-Math.floor(i/(state.snake.length)*180);ctx.fillStyle=`rgb(0,${g},${Math.floor(g*0.7)})`;ctx.fillRect(x+1,y+1,C.GRID-3,C.GRID-3);});
+  if(state.phase==='gameover'){ctx.fillStyle='rgba(0,0,0,0.7)';ctx.fillRect(0,0,C.W,C.H);ctx.fillStyle='#7c3aed';ctx.font='bold 38px monospace';ctx.textAlign='center';ctx.fillText('CONTEXT WINDOW CLOSED',C.W/2,200);ctx.fillStyle='#aaa';ctx.font='20px monospace';ctx.fillText(`Score: ${state.score}`,C.W/2,260);ctx.fillStyle='#7c3aed';ctx.font='18px monospace';ctx.fillText('Press R to restart',C.W/2,330);}
+}
+  const canvas = document.getElementById('c');
+  const ctx = canvas.getContext('2d');
+  function loop() {
+    if(typeof update === 'function') update();
+    if(typeof draw === 'function') draw(ctx);
+    requestAnimationFrame(loop);
+  }
+  loop();
+  </script>
+</body>
+</html>

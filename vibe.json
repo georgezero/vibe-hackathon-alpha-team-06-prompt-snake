@@ -1,0 +1,61 @@
+{
+  "schema": "vibe-hackathon-submission-v1",
+  "team": {
+    "name": "Prompt Snakers",
+    "contact_email": "hello@promptsnake.dev",
+    "members": [
+      {
+        "name": "Avery Martinez",
+        "role": "AI Engineer"
+      },
+      {
+        "name": "Blake Anderson",
+        "role": "Frontend"
+      }
+    ],
+    "github_org": "georgezero"
+  },
+  "project": {
+    "name": "Prompt Snakers \u2014 Prompt Snake",
+    "summary": "Classic snake where food pieces are prompt fragments. Eat them in the right order to build a complete system prompt. Wrong order penalizes length. A meditation on prompt composition.",
+    "demo_url": "https://georgezero.github.io/vibe-hackathon-alpha-team-06-prompt-snake",
+    "github_url": "https://github.com/georgezero/vibe-hackathon-alpha-team-06-prompt-snake",
+    "screenshot_url": "https://picsum.photos/seed/prompt-snake/800/500",
+    "target_users": [
+      "AI engineers",
+      "prompt designers",
+      "snake game fans"
+    ],
+    "tags": [
+      "game",
+      "snake",
+      "prompts",
+      "LLM",
+      "AI"
+    ]
+  },
+  "repo": {
+    "license": "MIT",
+    "agents_md_url": "https://github.com/georgezero/vibe-hackathon-alpha-team-06-prompt-snake/blob/main/AGENTS.md",
+    "readme_url": "https://github.com/georgezero/vibe-hackathon-alpha-team-06-prompt-snake/blob/main/README.md",
+    "env_example": "https://github.com/georgezero/vibe-hackathon-alpha-team-06-prompt-snake/blob/main/.env.example",
+    "install": "npm install",
+    "run": "npm run dev",
+    "test": "open index.html in browser and play through one game cycle",
+    "sample_data": "See sample-data/game-states.json for example state snapshots. No real patient data."
+  },
+  "agentic_dev": {
+    "harnesses": [
+      "Cursor"
+    ],
+    "models": [
+      "gpt-4o",
+      "claude-sonnet-4-5"
+    ],
+    "budget_tier": "multiple_paid_subscriptions",
+    "estimated_human_hours": 14,
+    "estimated_agent_hours": 22,
+    "prompt_notes_url": "https://github.com/georgezero/vibe-hackathon-alpha-team-06-prompt-snake/blob/main/docs/prompts.md",
+    "known_limitations": "Prompt fragment library is static (50 examples). No dynamic generation."
+  }
+}
